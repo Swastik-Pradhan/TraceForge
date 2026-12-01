@@ -1,0 +1,26 @@
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Vite frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Runtime Relate graph database and cloned repository caches
+data/
+backend/data/graphs/*.rl
+backend/data/graphs/*.rl-*
+backend/data/repos/
+
+# Editor / OS
+.DS_Store
+Thumbs.db

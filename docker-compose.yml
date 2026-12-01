@@ -1,0 +1,73 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: traceforge-backend
+    ports:
+      - "8000:8000"
+    environment:
+      GRAPH_BACKEND: ${GRAPH_BACKEND:-relate}
+      RELATE_DB_PATH: /app/data/graphs/traceforge.rl
+      NEO4J_SECONDARY_ENABLED: ${NEO4J_SECONDARY_ENABLED:-false}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: traceforge_dev_password
+      NEO4J_DATABASE: neo4j
+      REPOS_STORAGE_DIR: /app/data/repos
+      SAMPLE_REPOS_DIR: /app/sample_repos
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}
+      DEMO_ACCESS_TOKEN: ${DEMO_ACCESS_TOKEN:-}
+      DEMO_AUTH_REQUIRED: ${DEMO_AUTH_REQUIRED:-false}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_INGEST_PER_MIN: ${RATE_LIMIT_INGEST_PER_MIN:-6}
+      RATE_LIMIT_MUTATE_PER_MIN: ${RATE_LIMIT_MUTATE_PER_MIN:-20}
+      RATE_LIMIT_AI_PER_MIN: ${RATE_LIMIT_AI_PER_MIN:-20}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+    volumes:
+      - repo_cache:/app/data/repos
+      - graph_data:/app/data/graphs
+      - ./sample_repos:/app/sample_repos:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    container_name: traceforge-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    depends_on:
+      - backend
+
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: traceforge-neo4j
+    profiles: ["neo4j-server"]
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/traceforge_dev_password
+      NEO4J_PLUGINS: '[]'
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  graph_data:
+  neo4j_data:
+  repo_cache:
