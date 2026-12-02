@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
     )
+    cors_origin_regex: str = Field(default="")
 
     # Public Demo Access & Per-IP Rate Limiting
     # Leave DEMO_ACCESS_TOKEN empty (and DEMO_AUTH_REQUIRED=false) for frictionless local dev.

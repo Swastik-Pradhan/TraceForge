@@ -11,6 +11,7 @@ import {
 import { api } from "../api/client";
 import { EmptyState } from "../components/common/EmptyState";
 import { StatusBadge } from "../components/common/StatusBadge";
+import { renderInlineMarkdown } from "../utils/markdown";
 import type {
   ComponentOption,
   HealthResponse,
@@ -372,41 +373,59 @@ export function ImpactAnalysisPage({
                 </div>
               </div>
 
-              <p className="text-xs leading-relaxed text-slate-200">
-                {report.ai_assessment.summary}
+              <p className="text-xs leading-relaxed text-slate-200 break-words">
+                {renderInlineMarkdown(report.ai_assessment.summary)}
               </p>
 
               <div className="grid gap-4 lg:grid-cols-3">
-                <div className="rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs">
+                <div className="min-w-0 rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs">
                   <h4 className="font-semibold text-amber-300">Potential Failure Scenarios</h4>
-                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-300">
-                    {report.ai_assessment.failure_scenarios.map((item, idx) => (
-                      <li key={idx}>• {item}</li>
-                    ))}
-                  </ul>
+                  {report.ai_assessment.failure_scenarios.length === 0 ? (
+                    <p className="mt-2 text-[11px] text-slate-500">
+                      No failure scenarios returned by provider.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5 text-[11px] text-slate-300 break-words">
+                      {report.ai_assessment.failure_scenarios.map((item, idx) => (
+                        <li key={idx}>• {renderInlineMarkdown(item)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
-                <div className="rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs">
+                <div className="min-w-0 rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs">
                   <h4 className="font-semibold text-emerald-300">Prioritized Test Actions</h4>
-                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-300">
-                    {report.ai_assessment.prioritized_tests.map((item, idx) => (
-                      <li key={idx}>• {item}</li>
-                    ))}
-                  </ul>
+                  {report.ai_assessment.prioritized_tests.length === 0 ? (
+                    <p className="mt-2 text-[11px] text-slate-500">
+                      No existing connected tests found—see Recommended Tests &amp; Coverage Gaps below.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5 text-[11px] text-slate-300 break-words">
+                      {report.ai_assessment.prioritized_tests.map((item, idx) => (
+                        <li key={idx}>• {renderInlineMarkdown(item)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
-                <div className="rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs">
+                <div className="min-w-0 rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs">
                   <h4 className="font-semibold text-blue-300">Manual Review Areas</h4>
-                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-300">
-                    {report.ai_assessment.manual_review_areas.map((item, idx) => (
-                      <li key={idx}>• {item}</li>
-                    ))}
-                  </ul>
+                  {report.ai_assessment.manual_review_areas.length === 0 ? (
+                    <p className="mt-2 text-[11px] text-slate-500">
+                      No additional manual review items returned.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5 text-[11px] text-slate-300 break-words">
+                      {report.ai_assessment.manual_review_areas.map((item, idx) => (
+                        <li key={idx}>• {renderInlineMarkdown(item)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
 
               {report.ai_assessment.supporting_evidence.length > 0 ? (
-                <div className="rounded border border-[#1c2230] bg-[#0b0e14] p-2.5 text-[11px]">
+                <div className="rounded border border-[#1c2230] bg-[#0b0e14] p-2.5 text-[11px] break-words">
                   <span className="font-semibold text-slate-300">Supporting Source &amp; Path Evidence: </span>
                   <span className="font-mono text-slate-400">
                     {report.ai_assessment.supporting_evidence.join(" | ")}
@@ -436,13 +455,13 @@ export function ImpactAnalysisPage({
                       key={item.id}
                       className="rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-medium text-slate-100">{item.name}</span>
-                        <span className="font-mono text-[10px] text-blue-300">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0 break-all font-mono font-medium text-slate-100">{item.name}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-blue-300">
                           {item.node_type} · {item.relationship_chain.join(" → ")}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
+                      <p className="mt-1 break-all font-mono text-[11px] text-slate-500">
                         {item.file_path}
                         {item.start_line ? `:${item.start_line}` : ""}
                       </p>
@@ -471,18 +490,18 @@ export function ImpactAnalysisPage({
                       key={item.id}
                       className="rounded-md border border-[#1e2432] bg-[#0b0e14] p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-medium text-slate-100">{item.name}</span>
-                        <span className="font-mono text-[10px] text-cyan-300">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0 break-all font-mono font-medium text-slate-100">{item.name}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-cyan-300">
                           {item.hop_distance} hops · {item.relationship_chain.join(" → ")}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
+                      <p className="mt-1 break-all font-mono text-[11px] text-slate-500">
                         {item.file_path}
                         {item.start_line ? `:${item.start_line}` : ""}
                       </p>
                       {item.evidence_path.length > 0 ? (
-                        <p className="mt-1.5 font-mono text-[10px] text-slate-400">
+                        <p className="mt-1.5 break-all font-mono text-[10px] text-slate-400">
                           Path: {item.evidence_path.map((n) => n.name).join(" → ")}
                         </p>
                       ) : null}
@@ -516,13 +535,13 @@ export function ImpactAnalysisPage({
                       key={`${t.id ?? t.name}-${idx}`}
                       className="rounded-md border border-emerald-500/20 bg-[#0b1210] p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-medium text-emerald-200">{t.name}</span>
-                        <span className="font-mono text-[10px] text-emerald-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0 break-all font-mono font-medium text-emerald-200">{t.name}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-emerald-400">
                           {t.framework ?? "test"}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-slate-400">{t.file_path}</p>
+                      <p className="mt-1 break-all font-mono text-[11px] text-slate-400">{t.file_path}</p>
                       <p className="mt-1 text-[11px] text-slate-400">{t.reason}</p>
                     </li>
                   ))}
@@ -546,7 +565,7 @@ export function ImpactAnalysisPage({
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {report.untested_components.map((u) => (
-                      <li key={u.id} className="font-mono text-[11px] text-rose-200/90">
+                      <li key={u.id} className="break-all font-mono text-[11px] text-rose-200/90">
                         • [{u.node_type}] {u.name} ({u.file_path})
                       </li>
                     ))}
@@ -560,16 +579,16 @@ export function ImpactAnalysisPage({
                     key={`${t.name}-${idx}`}
                     className="rounded-md border border-amber-500/20 bg-[#14110b] p-3 text-xs"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-medium text-amber-200">{t.name}</span>
-                      <span className="font-mono text-[10px] text-amber-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0 break-all font-mono font-medium text-amber-200">{t.name}</span>
+                      <span className="shrink-0 font-mono text-[10px] text-amber-400">
                         {t.framework ?? "suggested"}
                       </span>
                     </div>
-                    <p className="mt-1 font-mono text-[11px] text-slate-400">
+                    <p className="mt-1 break-all font-mono text-[11px] text-slate-400">
                       Suggested location: {t.file_path}
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-400">{t.reason}</p>
+                    <p className="mt-1 break-words text-[11px] text-slate-400">{t.reason}</p>
                   </li>
                 ))}
               </ul>

@@ -9,7 +9,7 @@ from app.db.neo4j_client import neo4j_client
 from app.db.relate_client import relate_client
 from app.models.schemas import HealthResponse
 
-router = APIRouter(prefix="/api", tags=["health"])
+router = APIRouter(tags=["health"])
 
 
 def _safe_db_label(raw_path: object) -> str:
@@ -17,7 +17,18 @@ def _safe_db_label(raw_path: object) -> str:
     return text if text == ":memory:" else Path(text).name
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("/")
+def service_root() -> dict[str, str]:
+    """Friendly root endpoint for platform probes and direct browser visits."""
+    return {
+        "service": "TRACEFORGE API",
+        "status": "ok",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
+@router.get("/api/health", response_model=HealthResponse)
 def health_check() -> HealthResponse:
     settings = get_settings()
     relate_status = dict(relate_client.verify_connectivity())

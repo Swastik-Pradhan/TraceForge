@@ -1,8 +1,9 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { AlertTriangle, Bot, FileCode2, GitCommitHorizontal, Loader2, Send, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { EmptyState } from "../components/common/EmptyState";
 import { StatusBadge } from "../components/common/StatusBadge";
+import { renderInlineMarkdown } from "../utils/markdown";
 import type {
   ConversationTurnInput,
   HealthResponse,
@@ -21,51 +22,6 @@ interface ChatTurn {
   id: string;
   question: string;
   response: InvestigateResponse;
-}
-
-function normalizeLatexArrows(text: string): string {
-  return text
-    .replace(/\$\\(?:rightarrow|to)\$/g, "→")
-    .replace(/\$\\leftarrow\$/g, "←")
-    .replace(/\$\\leftrightarrow\$/g, "↔")
-    .replace(/\\(?:rightarrow|to)\b/g, "→")
-    .replace(/\\leftarrow\b/g, "←")
-    .replace(/\\leftrightarrow\b/g, "↔");
-}
-
-function renderInlineMarkdown(text: string): ReactNode[] {
-  const normalized = normalizeLatexArrows(text);
-  const tokens = normalized.split(/(`[^`]+`|\*\*[^*]+\*\*|(?<!\w)\*[^*\n]+\*(?!\w)|(?<!\w)_[^_\n]+_(?!\w))/g);
-  return tokens.filter(Boolean).map((tok, idx) => {
-    if (tok.startsWith("`") && tok.endsWith("`") && tok.length >= 2) {
-      return (
-        <code
-          key={idx}
-          className="rounded bg-[#0b0e14] px-1.5 py-0.5 font-mono text-[11px] text-blue-300"
-        >
-          {tok.slice(1, -1)}
-        </code>
-      );
-    }
-    if (tok.startsWith("**") && tok.endsWith("**") && tok.length >= 4) {
-      return (
-        <strong key={idx} className="font-semibold text-slate-100">
-          {renderInlineMarkdown(tok.slice(2, -2))}
-        </strong>
-      );
-    }
-    if (
-      ((tok.startsWith("_") && tok.endsWith("_")) || (tok.startsWith("*") && tok.endsWith("*"))) &&
-      tok.length >= 2
-    ) {
-      return (
-        <em key={idx} className="text-slate-300">
-          {renderInlineMarkdown(tok.slice(1, -1))}
-        </em>
-      );
-    }
-    return <span key={idx}>{tok}</span>;
-  });
 }
 
 function FormattedAnswer({ content }: { content: string }) {
