@@ -1,4 +1,4 @@
-# TRACEFORGE — AI-Powered Codebase Intelligence
+# TRACEFORGE: AI-Powered Codebase Intelligence
 
 **TRACEFORGE** transforms public GitHub repositories into a persistent **Relate by Neo4j** knowledge graph so developers can explore cross-file architecture, trace direct and indirect change blast radius before modifying code, identify test coverage gaps, and investigate dependencies through graph-grounded AI queries.
 
