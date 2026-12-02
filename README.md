@@ -4,6 +4,12 @@
 
 ---
 
+## Access Key to unlock Gemini 3.5 flash in the app
+
+Access Key: 38f873261ef38c0ee05fa43517ff9637
+
+---
+
 ## Problem Statement
 
 Understanding how a change cascades across an unfamiliar codebase is error-prone with plain text search alone. `grep` matches identifiers by name without distinguishing callers, class instantiations, imports, or test links—and provides no multi-hop dependency path or coverage-gap visibility before refactoring a shared module.
